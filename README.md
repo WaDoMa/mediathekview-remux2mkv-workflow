@@ -99,8 +99,8 @@ mediainfo --Inform="Video;%FrameCount%\n" "~/Downloads/mtv_dl/James_Bond/James B
 
 ```bash
 ./mtv2mkv_remux.sh \
-  "~/Downloads/mtv_dl/James_Bond" \
-  "~/Downloads/mtv_dl/muxed_new" \
+  "$HOME/Downloads/mtv_dl/James_Bond" \
+  "$HOME/Downloads/mtv_dl/muxed" \
   "James Bond 007 - Skyfall"
 ```
 
@@ -108,8 +108,8 @@ mediainfo --Inform="Video;%FrameCount%\n" "~/Downloads/mtv_dl/James_Bond/James B
 
 ```bash
 ./mtv2mkv_remux_all.sh \
-  "~/Downloads/mtv_dl/James_Bond" \
-  "~/Downloads/mtv_dl/muxed_new"
+  "$HOME/Downloads/mtv_dl/James_Bond" \
+  "$HOME/Downloads/mtv_dl/muxed"
 ```
 
 ### Files saved by mtv_dl
@@ -118,8 +118,8 @@ mediainfo --Inform="Video;%FrameCount%\n" "~/Downloads/mtv_dl/James_Bond/James B
 
 ```bash
 ./mtvdl2mkv_remux.sh \
-  "~/Downloads/mtv_dl/James_Bond" \
-  "~/Downloads/mtv_dl/muxed_new" \
+  "$HOME/Downloads/mtv_dl/James_Bond" \
+  "$HOME/Downloads/mtv_dl/muxed" \
   "James Bond 007 - Skyfall"
 ```
 
@@ -127,6 +127,6 @@ mediainfo --Inform="Video;%FrameCount%\n" "~/Downloads/mtv_dl/James_Bond/James B
 
 ```bash
 ./mtvdl2mkv_remux_all.sh \
-  "~/Downloads/mtv_dl/James_Bond" \
-  "~/Downloads/mtv_dl/muxed_new"
+  "$HOME/Downloads/mtv_dl/James_Bond" \
+  "$HOME/Downloads/mtv_dl/muxed"
 ```

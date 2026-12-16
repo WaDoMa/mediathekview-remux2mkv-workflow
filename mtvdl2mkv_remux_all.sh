@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -uo pipefail
 
@@ -28,7 +29,7 @@ while IFS= read -r -d '' file; do
 
     if [[ "$filename" =~ ^(.*)\ \((Englisch|Audiodeskription)\)\ \[[^]]+\]\.mp4$ ]]; then
         base_name=${BASH_REMATCH[1]}
-    elif [[ "$filename" =~ ^(.*)\ \[[^]]+\]\.mp4$ && "$filename" != *"("* ]]; then
+    elif [[ "$filename" =~ ^(.*)\ \[[^]]+\]\.mp4$ ]]; then
         base_name=${BASH_REMATCH[1]}
     else
         continue
@@ -36,6 +37,7 @@ while IFS= read -r -d '' file; do
 
     [[ -n "$base_name" ]] || continue
     [[ -n "${seen["$base_name"]+x}" ]] && continue
+
     seen["$base_name"]=1
     title_count=$((title_count + 1))
 

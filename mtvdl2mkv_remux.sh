@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -17,36 +18,78 @@ fi
 
 mkdir -p "$OUT_DIR"
 
-de_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
-    -name "${BASE_NAME} [*.mp4" ! -name "*(*" -print -quit)"
+# Find a file belonging to the requested title.
+# The mtv_dl hash suffix is intentionally ignored.
+find_variant() {
+    local extension="$1"
+    local variant="$2"
+    local file
+    local filename
 
-en_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
-    -name "${BASE_NAME} (Englisch) [*.mp4" -print -quit)"
+    while IFS= read -r -d '' file; do
+        filename="${file##*/}"
 
-ad_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
-    -name "${BASE_NAME} (Audiodeskription) [*.mp4" -print -quit)"
+        case "$variant" in
+            german)
+                [[ "$filename" == "$BASE_NAME ["* ]] || continue
+                [[ "$filename" == "$BASE_NAME (Englisch) ["* ]] && continue
+                [[ "$filename" == "$BASE_NAME (Audiodeskription) ["* ]] && continue
+                ;;
+            english)
+                [[ "$filename" == "$BASE_NAME (Englisch) ["* ]] || continue
+                ;;
+            audiodescription)
+                [[ "$filename" == "$BASE_NAME (Audiodeskription) ["* ]] || continue
+                ;;
+        esac
 
-nfo_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
-    -name "${BASE_NAME} [*.nfo" ! -name "*(*" -print -quit)"
+        printf '%s\n' "$file"
+        return 0
+    done < <(find "$SRC_DIR" -maxdepth 1 -type f \
+        -name "*.${extension}" -print0 | sort -z)
 
+    return 0
+}
+
+de_file="$(find_variant mp4 german)"
+en_file="$(find_variant mp4 english)"
+ad_file="$(find_variant mp4 audiodescription)"
+
+nfo_file="$(find_variant nfo german)"
+
+# Fallback: use any matching NFO if no standard NFO was found.
 if [[ -z "$nfo_file" ]]; then
     nfo_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
         -name "${BASE_NAME}*.nfo" -print -quit)"
 fi
 
-srt_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
-    -name "${BASE_NAME}*.srt" -print -quit || true)"
+srt_file="$(find_variant srt german)"
+
+# Fallback: use any matching subtitle file.
+if [[ -z "$srt_file" ]]; then
+    srt_file="$(find "$SRC_DIR" -maxdepth 1 -type f \
+        -name "${BASE_NAME}*.srt" \
+        ! -name "* (Audiodeskription) *" \
+        ! -name "* (Englisch) *" \
+        -print -quit)"
+fi
 
 if [[ -z "$de_file" || ! -f "$de_file" ]]; then
     printf 'Error: Required German video not found for: %s\n' "$BASE_NAME" >&2
     exit 1
 fi
 
-if [[ -z "$en_file" ]]; then
+printf 'German video: %s\n' "$de_file"
+
+if [[ -n "$en_file" ]]; then
+    printf 'English video: %s\n' "$en_file"
+else
     printf 'Warning: English video not found for: %s\n' "$BASE_NAME" >&2
 fi
 
-if [[ -z "$ad_file" ]]; then
+if [[ -n "$ad_file" ]]; then
+    printf 'Audio-description video: %s\n' "$ad_file"
+else
     printf 'Warning: Audio-description video not found for: %s\n' "$BASE_NAME" >&2
 fi
 
@@ -164,4 +207,3 @@ if [[ -n "$srt_file" && -f "$srt_file" ]]; then
 fi
 
 "${cmd[@]}"
-
